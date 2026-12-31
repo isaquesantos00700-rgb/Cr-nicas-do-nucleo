@@ -30,4 +30,4 @@ function envia(t){fala(t,true);responde(t)}
 ['historia','personagens','manga','apoiar','autor','ajuda'].forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent='/'+k;b.onclick=function(){envia('/'+k)};w.querySelector('.c').appendChild(b)});
 w.querySelector('#nxf').onsubmit=function(e){e.preventDefault();var t=inp.value.trim();if(t){inp.value='';envia(t)}};
 w.querySelector('#nxo').onclick=function(){painel.hidden=!painel.hidden;this.textContent=painel.hidden?'Falar com Nexo':'Fechar';if(!painel.hidden&&!m.firstChild)fala('Oi! Eu sou o Nexo, guardião do Núcleo. Toque num comando ou faça sua pergunta.')};
-})();
+})();new MutationObserver(function(){document.getElementById('nx').hidden=!!document.querySelector('body > iframe')}).observe(document.body,{childList:true});
