@@ -31,3 +31,28 @@ function envia(t){fala(t,true);responde(t)}
 w.querySelector('#nxf').onsubmit=function(e){e.preventDefault();var t=inp.value.trim();if(t){inp.value='';envia(t)}};
 w.querySelector('#nxo').onclick=function(){painel.hidden=!painel.hidden;this.textContent=painel.hidden?'Falar com Nexo':'Fechar';if(!painel.hidden&&!m.firstChild)fala('Oi! Eu sou o Nexo, guardião do Núcleo. Toque num comando ou faça sua pergunta.')};
 })();new MutationObserver(function(){document.getElementById('nx').hidden=!!document.querySelector('body > iframe')}).observe(document.body,{childList:true});
+;(function(){
+var nx=document.getElementById('nx'),m=nx.querySelector('#nxm');
+function livro(){var f=document.querySelector('body > iframe');try{return f&&f.contentDocument}catch(e){return null}}
+function fala(t){var d=document.createElement('div');d.textContent=t;m.appendChild(d);m.scrollTop=m.scrollHeight}
+function botao(d,re){return [].slice.call(d.querySelectorAll('button,a')).filter(function(b){return [b.textContent,b.title,b.getAttribute('aria-label')].some(function(x){return x&&re.test(x.trim())})})[0]}
+var C=[[/maior|aument/,/^a\s*\+|^\+$|aumentar|maior/i,'Letra maior.'],[/menor|diminu/,/^a\s*[-−–]|^[-−–]$|diminuir|menor/i,'Letra menor.'],[/proxim|avanc/,/^[›>→]$|pr[oó]xim/i,'Página seguinte.'],[/voltar|anterior/,/^[‹<←]$|anterior/i,'Voltei uma página.'],[/marcado/,/ir ao marcado/i,'Fui para a página marcada.'],[/marcar/,/marcar aqui/i,'Página marcada.']];
+nx.addEventListener('submit',function(e){
+var i=nx.querySelector('input'),s=i.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+var cap=s.match(/^\/?(?:ir (?:para o |ao )?)?cap(?:itulo)?\s*(\d+)/);
+var c=/^\/?(letra|fonte|pagina|aument|diminu|proxim|avanc|voltar|anterior|marcar|maior|menor)|marcado/.test(s)&&C.filter(function(x){return x[0].test(s)})[0];
+if(!cap&&!c)return;
+e.preventDefault();e.stopPropagation();i.value='';
+var d=livro();
+if(!d)return fala('Abra o livro primeiro, depois me peça de novo.');
+if(cap){var sel=d.querySelector('select'),re=new RegExp('cap[ií]tulo\\s*'+cap[1]+'(?!\\d)','i');
+var op=sel&&[].slice.call(sel.options).filter(function(o){return re.test(o.textContent)})[0];
+if(!op)return fala('Não achei o capítulo '+cap[1]+'.');
+sel.value=op.value;sel.dispatchEvent(new d.defaultView.Event('change',{bubbles:true}));return fala('Abri o '+op.textContent+'.')}
+var b=botao(d,c[1]);
+if(!b)return fala('Não achei esse botão no livro.');
+b.click();fala(c[2])},true);
+function lugar(){var aberto=!!livro(),o=nx.querySelector('#nxo');nx.hidden=false;o.style.top=aberto?'6px':'';o.style.bottom=aberto?'auto':'';o.style.padding=aberto?'7px 12px':'';
+if(aberto&&!nx.dataset.dica){nx.dataset.dica=1;fala('No livro, digite: maior, menor, próxima, voltar, capítulo 5, marcar ou ir ao marcado.')}}
+new MutationObserver(lugar).observe(document.body,{childList:true});
+})();
